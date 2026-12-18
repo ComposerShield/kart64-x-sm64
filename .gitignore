@@ -1,0 +1,9 @@
+# ROM dumps are user-supplied and never committed
+roms/*
+!roms/README.md
+# Generated assets and logs
+build/
+logs/
+*.o2r
+__pycache__/
+.DS_Store
