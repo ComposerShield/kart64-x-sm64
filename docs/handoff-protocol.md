@@ -23,7 +23,7 @@ Both processes set `SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1` so the gamepad 
 
 ## Windows
 
-In crossover mode MK64 uses a **borderless window covering its display** (not macOS native fullscreen, which would put it in its own Space and make the swap animate). SM64 matches the rectangle MK64 sends with `GO`. Record with display capture.
+In crossover mode MK64 uses a **borderless window covering its display**, with the menu bar and Dock hidden (not macOS native fullscreen, which would put it in its own Space and make the swap animate). SM64 matches the rectangle MK64 sends with `GO` and hides the menu bar and Dock once it is active. Record with display capture.
 
 ## Socket messages
 
@@ -45,7 +45,7 @@ MK64 connects when the race starts (so connection problems show up early in the 
    - freeze the race: player input ignored, race timers and Lakitu stop; CPUs may keep driving under the wipe;
    - fade the music out over the wipe;
    - play the **SM64 door wipe** (below).
-3. **Black (MK64).** When the wipe reaches radius 0, hold full black, send `GO`, wait for `SHOWN` (timeout 2 s), call `yieldActivationToApplication:` toward SM64, hide the window and exit with code 0.
+3. **Black (MK64).** When the wipe reaches radius 0, hold full black, send `GO`, wait for `SHOWN`, call `yieldActivationToApplication:` toward SM64 (PID from `LOCAL_PEERPID`), hide the window and exit with code 0. If SM64 is connected but `SHOWN` doesn't arrive within 2 s of `GO`, MK64 exits anyway so two windows never stay up.
 4. **Take over (SM64).** On `GO`: make the window borderless at the given rectangle, show it, raise it (`orderFrontRegardless`, activate), present one black frame, send `SHOWN`. Then perform the vanilla castle-grounds-main-door → castle-inside warp, so Mario spawns with `MARIO_SPAWN_DOOR_WARP` and SM64's own `WARP_TRANSITION_FADE_FROM_CIRCLE` (16 frames). The `kart64x` mod switches Mario into `ACT_KART` on spawn. Input is enabled from this point.
 
 If `KART64X_SOCK` is set but the socket can't be reached at the trigger, MK64 logs `[kart64x] handoff failed: <reason>`, finishes the wipe, holds black for 1 s, then unfreezes and continues the race (no crash, no exit).
