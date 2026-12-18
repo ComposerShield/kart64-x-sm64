@@ -7,3 +7,4 @@ logs/
 *.o2r
 __pycache__/
 .DS_Store
+worktrees/
