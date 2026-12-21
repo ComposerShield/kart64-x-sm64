@@ -11,6 +11,7 @@
 #   KART64X_SM64_SAVE   sm64coopdx save/config folder (default build/sm64-demo-save; never your normal one)
 #   KART64X_SM64_ARGS   extra sm64coopdx arguments
 #   KART64X_MK64_HOME   SpaghettiKart data folder (SHIP_HOME; default build/mk64-demo-home; never your normal one)
+#   KART64X_DOOR_SOUND  SM64 door sound WAV for SpaghettiKart (default build/kart64x/sm64-door-open.wav)
 #   KART64X_DEV_BOOT, KART64X_DEV_DOOR   passed through to SpaghettiKart (dev shortcuts)
 set -euo pipefail
 
@@ -25,6 +26,7 @@ readonly SM64_SAVE="${KART64X_SM64_SAVE:-$ROOT/build/sm64-demo-save}"
 readonly SM64_ROM="$ROOT/roms/sm64.us.z64"
 readonly MK64_HOME="${KART64X_MK64_HOME:-$ROOT/build/mk64-demo-home}"
 readonly MK64_O2R="$ROOT/external/SpaghettiKart/build-cmake/mk64.o2r"
+readonly DOOR_SOUND="${KART64X_DOOR_SOUND:-$ROOT/build/kart64x/sm64-door-open.wav}"
 readonly MK64_USER_CONFIG="$HOME/Library/Application Support/SpaghettiKart/spaghettify.cfg.json"
 readonly READY_TIMEOUT_S=60
 
@@ -109,7 +111,7 @@ if [[ ! -e "$MK64_HOME/spaghettify.cfg.json" && -f "$MK64_USER_CONFIG" ]]; then
 fi
 
 echo "[kart64x] starting SpaghettiKart (data: $MK64_HOME, log: $MK64_LOG)"
-SHIP_HOME="$MK64_HOME" KART64X_SOCK="$SOCK" "$MK64_BIN" >"$MK64_LOG" 2>&1 &
+SHIP_HOME="$MK64_HOME" KART64X_SOCK="$SOCK" KART64X_DOOR_SOUND="$DOOR_SOUND" "$MK64_BIN" >"$MK64_LOG" 2>&1 &
 MK64_PID=$!
 
 # MK64 exits after the handoff; SM64 keeps running until the player quits it.

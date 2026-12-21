@@ -36,4 +36,4 @@ Record with display capture (not window capture): the two games are separate win
 - In SM64, `/kartdev help` in chat lists the kart mod's dev commands.
 - `KART64X_REEXTRACT=1 scripts/build.sh` forces the MK64 assets to be extracted again.
 
-Nothing derived from the ROMs is committed. `roms/`, the `.o2r` files and the generated mod assets are all gitignored.
+Nothing derived from the ROMs is committed. `roms/`, the `.o2r` files, the generated mod assets and `build/kart64x/sm64-door-open.wav` (SM64's door-opening sound, which MK64 plays as the castle door opens) are all gitignored.

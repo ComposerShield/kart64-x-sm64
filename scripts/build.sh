@@ -43,6 +43,11 @@ fi
 echo "== Generating kart64x assets from mk64.o2r"
 python3 -I "$ROOT/tools/extract_all.py" --mod-dir "$KART_MOD_DIR"
 
+echo "== Rendering SM64's door-opening sound for MK64"
+readonly SM64_ROM="$ROOT/roms/sm64.us.z64"
+readonly DOOR_SOUND="$ROOT/build/kart64x/sm64-door-open.wav"
+python3 -I "$ROOT/tools/extract_door_sound.py" --rom "$SM64_ROM" --out "$DOOR_SOUND"
+
 echo "== Building sm64coopdx (SM64)"
 gmake -C "$SM64_DIR" OSX_BUILD=1 -j
 

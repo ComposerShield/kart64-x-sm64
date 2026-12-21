@@ -3,6 +3,9 @@
 # Boots MK64 straight into a Royal Raceway GP, places the kart at the castle door,
 # holds the throttle, and screenshots both windows through the handoff.
 # Leaves both games closed afterwards. Output: logs/e2e/.
+# Both games run muted, from their own test data folders (never the demo's or your own):
+#   KART64X_MK64_HOME  SpaghettiKart data folder (default build/test-mk64-home, gGameMasterVolume 0)
+#   KART64X_SM64_SAVE  sm64coopdx save/config folder (default build/test-sm64-save, all volumes 0)
 set -uo pipefail
 
 readonly ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -10,13 +13,51 @@ readonly OUT="$ROOT/logs/e2e"
 readonly SM64_LOG="$ROOT/logs/sm64.log"
 readonly MK64_LOG="$ROOT/logs/mk64.log"
 readonly TIMEOUT_TICKS=180   # 0.5 s each
+readonly MK64_HOME="${KART64X_MK64_HOME:-$ROOT/build/test-mk64-home}"
+readonly SM64_SAVE="${KART64X_SM64_SAVE:-$ROOT/build/test-sm64-save}"
+readonly MK64_SEED_CONFIG="$ROOT/build/mk64-demo-home/spaghettify.cfg.json"
+readonly MK64_O2R="$ROOT/external/SpaghettiKart/build-cmake/mk64.o2r"
+
+# SpaghettiKart: seed from the demo config (controller mappings, options) once, then force the
+# master volume to 0 on every run. gGameMasterVolume scales MK64's audio and the door sound.
+mute_mk64_home() {
+    mkdir -p "$MK64_HOME"
+    [[ -e "$MK64_HOME/mk64.o2r" ]] || ln -sfn "$MK64_O2R" "$MK64_HOME/mk64.o2r"
+    python3 -I - "$MK64_HOME/spaghettify.cfg.json" "$MK64_SEED_CONFIG" <<'PY'
+import json, os, sys
+path, seed = sys.argv[1], sys.argv[2]
+source = path if os.path.exists(path) else seed
+config = json.load(open(source)) if os.path.exists(source) else {}
+config.setdefault("CVars", {})["gGameMasterVolume"] = 0.0
+with open(path, "w") as file:
+    json.dump(config, file, indent=4)
+PY
+}
+
+# sm64coopdx: standby mode reads sm64config.txt from the save path but never writes it.
+mute_sm64_save() {
+    mkdir -p "$SM64_SAVE"
+    python3 -I - "$SM64_SAVE/sm64config.txt" <<'PY'
+import os, sys
+path = sys.argv[1]
+muted = ("master_volume", "music_volume", "sfx_volume", "env_volume")
+lines = open(path).read().splitlines() if os.path.exists(path) else []
+kept = [line for line in lines if line.split(" ", 1)[0] not in muted]
+with open(path, "w") as file:
+    file.write("\n".join(kept + [f"{name} 0" for name in muted]) + "\n")
+PY
+}
+
+mute_mk64_home
+mute_sm64_save
 
 mkdir -p "$OUT"
 find "$OUT" -name '*.png' -delete
 # Stale logs from an earlier run would satisfy the SHOWN check immediately.
 rm -f "$SM64_LOG" "$MK64_LOG"
 
-KART64X_DEV_BOOT=1 KART64X_DEV_DOOR=1 KART64X_DEV_DRIVE=1 \
+KART64X_MK64_HOME="$MK64_HOME" KART64X_SM64_SAVE="$SM64_SAVE" \
+    KART64X_DEV_BOOT=1 KART64X_DEV_DOOR=1 KART64X_DEV_DRIVE=1 \
     "$ROOT/scripts/run-demo.sh" >"$OUT/run-demo.out" 2>&1 &
 readonly DEMO_PID=$!
 
