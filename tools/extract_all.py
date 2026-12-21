@@ -3,6 +3,7 @@
 
 Writes, under --mod-dir (paths fixed by docs/kart64x-contracts.md):
   kart/mario_kart_sprites.k64s   Mario's kart sprites      (extract_kart_sprites.py)
+  kart/kart_shadow.k64i          MK64's kart shadow        (extract_kart_sprites.py)
   actors/kart64x_ramp/           Royal Raceway jump ramp   (extract_ramp.py)
   sound/kart64x_engine.aiff      Mario's engine loop       (extract_engine_sound.py)
 
@@ -30,6 +31,7 @@ DEFAULT_O2R = REPO_ROOT / "external" / "SpaghettiKart" / "build-cmake" / "mk64.o
 DEFAULT_LOGS = REPO_ROOT / "logs"
 
 SPRITES_RELATIVE = Path("kart") / "mario_kart_sprites.k64s"
+SHADOW_RELATIVE = Path("kart") / "kart_shadow.k64i"
 RAMP_RELATIVE = Path("actors") / "kart64x_ramp"
 ENGINE_RELATIVE = Path("sound") / "kart64x_engine.aiff"
 
@@ -45,6 +47,10 @@ def run(mod_dir, o2r_path, logs_dir):
         sheet_path = logs_dir / "t5-sprites-sheet.png"
         extract_kart_sprites.write_contact_sheet(sheet_path, frames)
         print(f"sprites: {sprites_path} ({len(frames)} frames x {extract_kart_sprites.WHEEL_VARIANTS} wheels)")
+
+        shadow_path = mod_dir / SHADOW_RELATIVE
+        extract_kart_sprites.write_k64i(shadow_path, extract_kart_sprites.extract_shadow(archive))
+        print(f"shadow: {shadow_path}")
 
         ramp_dir = mod_dir / RAMP_RELATIVE
         triangle_count, dimensions, debug_path = extract_ramp.extract_ramp(archive, ramp_dir, logs_dir)

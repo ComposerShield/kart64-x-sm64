@@ -18,7 +18,12 @@ How MK64 colours a kart frame (src/kart_dma.c, src/render_player.c):
   * rendering uses G_RM_AA_ZB_TEX_EDGE, so the RGBA5551 alpha bit is the
     transparency.
 
-Usage: python3 -I extract_kart_sprites.py --o2r mk64.o2r --out sprites.k64s [--sheet sheet.png]
+Also extracts MK64's kart shadow (`textures/other_textures/kart_shadow`, a 64x64 I8
+texture drawn black with the intensity as alpha by render_player_shadow) into a
+`.k64i` file: `K64I`, u16 version 1, width, height, format (1 = I8), then
+`width*height` intensity bytes, top row first.
+
+Usage: python3 -I extract_kart_sprites.py --o2r mk64.o2r --out sprites.k64s [--shadow-out shadow.k64i] [--sheet sheet.png]
 """
 
 import argparse
@@ -34,6 +39,7 @@ from kart64x_common import (  # noqa: E402
     Canvas,
     O2RArchive,
     TEXTURE_TYPE_CI8,
+    TEXTURE_TYPE_I8,
     decode_palette,
     decode_texture_rgba,
     read_texture,
@@ -49,6 +55,11 @@ BODY_COLORS = 192
 WHEEL_COLORS = 64
 WHEEL_PALETTE_START = 0xC0
 FORMAT_VERSION = 1
+
+SHADOW_TEXTURE = "textures/other_textures/kart_shadow"
+SHADOW_SIZE = 64
+SHADOW_FORMAT_VERSION = 1
+SHADOW_FORMAT_I8 = 1
 
 
 def frame_texture_name(frame, wheel):
@@ -102,6 +113,24 @@ def write_k64s(path, frames):
     path.write_bytes(header + bytes(body))
 
 
+def extract_shadow(archive):
+    """Returns the kart shadow's 64x64 intensity bytes, top row first."""
+    texture = read_texture(archive, SHADOW_TEXTURE)
+    require(texture.texture_type == TEXTURE_TYPE_I8, f"{SHADOW_TEXTURE}: type {texture.texture_type}, expected I8")
+    require(texture.width == SHADOW_SIZE and texture.height == SHADOW_SIZE,
+            f"{SHADOW_TEXTURE}: size {texture.width}x{texture.height}, expected {SHADOW_SIZE}x{SHADOW_SIZE}")
+    texel_count = SHADOW_SIZE * SHADOW_SIZE
+    require(len(texture.data) >= texel_count, f"{SHADOW_TEXTURE}: {len(texture.data)} bytes, expected {texel_count}")
+    return bytes(texture.data[:texel_count])
+
+
+def write_k64i(path, intensities):
+    header = struct.pack("<4sHHHH", b"K64I", SHADOW_FORMAT_VERSION, SHADOW_SIZE, SHADOW_SIZE, SHADOW_FORMAT_I8)
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(header + intensities)
+
+
 def write_contact_sheet(path, frames):
     """Every 4th frame (wheel 0) plus all 4 wheels of frame 0, on a checkerboard-free grey."""
     sample_frames = list(range(0, len(frames), 4))
@@ -125,6 +154,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--o2r", required=True, help="path to SpaghettiKart's mk64.o2r")
     parser.add_argument("--out", required=True, help="output .k64s path")
+    parser.add_argument("--shadow-out", help="optional kart shadow .k64i path")
     parser.add_argument("--sheet", help="optional contact sheet PNG path")
     args = parser.parse_args()
 
@@ -132,15 +162,20 @@ def main():
         archive = O2RArchive(args.o2r)
         try:
             frames = extract_sprites(archive)
+            shadow = extract_shadow(archive) if args.shadow_out else None
         finally:
             archive.close()
         write_k64s(args.out, frames)
+        if shadow is not None:
+            write_k64i(args.shadow_out, shadow)
         if args.sheet:
             write_contact_sheet(args.sheet, frames)
     except (AssetError, zipfile.BadZipFile, UnicodeDecodeError, OSError) as error:
         sys.exit(f"extract_kart_sprites: {type(error).__name__}: {error}")
 
     print(f"wrote {args.out}: {len(frames)} frames x {WHEEL_VARIANTS} wheels")
+    if args.shadow_out:
+        print(f"wrote {args.shadow_out}")
     if args.sheet:
         print(f"wrote {args.sheet}")
 
