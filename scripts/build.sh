@@ -10,6 +10,17 @@ readonly MK64_BUILD="$MK64_DIR/build-cmake"
 readonly MK64_O2R="$MK64_BUILD/mk64.o2r"
 readonly KART_MOD_DIR="$SM64_DIR/mods/kart64x"
 
+# The two ports are local forks (branch 'crossover') whose commits exist only in this
+# checkout; .gitmodules points at upstream for fetching. Only initialise what's missing so
+# an existing checkout is never moved off its branch.
+if [[ ! -e "$MK64_DIR/.git" || ! -e "$SM64_DIR/.git" ]]; then
+    echo "== Initialising submodules"
+    git -C "$ROOT" submodule update --init
+fi
+if [[ ! -e "$MK64_DIR/libultraship/CMakeLists.txt" || ! -e "$MK64_DIR/torch/CMakeLists.txt" ]]; then
+    git -C "$MK64_DIR" submodule update --init --recursive
+fi
+
 echo "== Checking ROMs"
 python3 -I "$ROOT/tools/verify_roms.py"
 
@@ -20,9 +31,10 @@ if [[ ! -f "$MK64_BUILD/build.ninja" ]]; then
 fi
 cmake --build "$MK64_BUILD" -j
 
-if [[ ! -f "$MK64_O2R" ]]; then
+readonly MK64_ROM="$ROOT/roms/mk64.us.z64"
+if [[ ! -f "$MK64_O2R" || "$MK64_ROM" -nt "$MK64_O2R" || "${KART64X_REEXTRACT:-0}" == 1 ]]; then
     echo "== Extracting MK64 assets"
-    cp "$ROOT/roms/mk64.us.z64" "$MK64_DIR/baserom.us.z64"
+    cp "$MK64_ROM" "$MK64_DIR/baserom.us.z64"
     cmake --build "$MK64_BUILD" --target ExtractAssets
     # Torch rewrites these generated headers in a different order; keep the tree clean.
     git -C "$MK64_DIR" checkout -- include/assets

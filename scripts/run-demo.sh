@@ -69,6 +69,7 @@ cleanup() {
 }
 trap cleanup EXIT
 trap 'cleanup; exit 130' INT TERM
+trap 'cleanup; exit 129' HUP
 
 # shellcheck disable=SC2206  # word-splitting of the extra args is intended
 readonly SM64_EXTRA_ARGS=(${KART64X_SM64_ARGS:-})
@@ -101,7 +102,7 @@ if [[ ! -e "$MK64_HOME/mk64.o2r" ]]; then
         echo "[kart64x] missing $MK64_O2R (build SpaghettiKart and extract its assets first)" >&2
         exit 1
     fi
-    ln -s "$MK64_O2R" "$MK64_HOME/mk64.o2r"
+    ln -sfn "$MK64_O2R" "$MK64_HOME/mk64.o2r"
 fi
 if [[ ! -e "$MK64_HOME/spaghettify.cfg.json" && -f "$MK64_USER_CONFIG" ]]; then
     cp "$MK64_USER_CONFIG" "$MK64_HOME/spaghettify.cfg.json"

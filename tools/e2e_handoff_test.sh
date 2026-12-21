@@ -13,13 +13,16 @@ readonly TIMEOUT_TICKS=180   # 0.5 s each
 
 mkdir -p "$OUT"
 find "$OUT" -name '*.png' -delete
+# Stale logs from an earlier run would satisfy the SHOWN check immediately.
+rm -f "$SM64_LOG" "$MK64_LOG"
 
 KART64X_DEV_BOOT=1 KART64X_DEV_DOOR=1 KART64X_DEV_DRIVE=1 \
     "$ROOT/scripts/run-demo.sh" >"$OUT/run-demo.out" 2>&1 &
 readonly DEMO_PID=$!
 
-sm64_pid() { pgrep -f "sm64coopdx.app/Contents/MacOS/sm64coopdx --standby" | head -1; }
-mk64_pid() { pgrep -f "SpaghettiKart.app/Contents/MacOS" | head -1; }
+# Match only this checkout's binaries, never another copy the user may be running.
+sm64_pid() { pgrep -f "$ROOT/external/sm64coopdx/build/us_pc/sm64coopdx.app/Contents/MacOS/sm64coopdx --standby" | head -1; }
+mk64_pid() { pgrep -f "$ROOT/external/SpaghettiKart/build-cmake/SpaghettiKart.app/Contents/MacOS" | head -1; }
 capture() { [[ -n "$1" ]] && "$ROOT/tools/capture_window.sh" "$1" "$OUT/$2.png" >/dev/null 2>&1; }
 
 start_s=$SECONDS
