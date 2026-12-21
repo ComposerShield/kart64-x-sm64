@@ -12,7 +12,7 @@ The gameplay mod lives in the sm64coopdx fork at `mods/kart64x/` (entry `main.lu
 |-------------------------------------|----------|----------|---------|
 | `kart/mario_kart_sprites.k64s`      | T5       | T6 (C)   | Mario's kart sprite frames, see format below |
 | `actors/kart64x_ramp/`              | T5       | T7 (Lua) | DynOS actor sources: `geo.inc.c`, `model.inc.c`, `collision.inc.c`, textures. Geo `kart64x_ramp_geo`, collision `kart64x_ramp_collision` |
-| `sound/kart64x_engine.ogg`          | T5       | T7 (Lua) | Mario's engine loop, seamless, at its native pitch |
+| `sound/kart64x_engine.aiff`         | T5       | T7 (Lua) | Mario's engine loop: 16-bit mono AIFF, 26800 Hz, exactly one seamless loop (`.aiff` is on coopdx's mod-audio whitelist; WAV isn't) |
 
 The fork's `mods/kart64x/.gitignore` lists those three paths, plus `actors/*.bin` and `actors/*.col`: DynOS compiles actor sources into binaries next to the actor folder, and those embed the ROM textures.
 
