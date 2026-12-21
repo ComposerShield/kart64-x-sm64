@@ -51,6 +51,9 @@ def serve_connection(conn: socket.socket, args: argparse.Namespace, log: Logger)
             elif words[0] == "GO":
                 if len(words) != 5 or not all(w.lstrip("-").isdigit() for w in words[1:]):
                     log(f"malformed GO: '{line}'")
+                if args.close_after_go:
+                    log("closing the connection after GO (--close-after-go)")
+                    return False
                 if args.no_shown:
                     log("not answering GO (--no-shown)")
                     continue
@@ -71,6 +74,8 @@ def main() -> int:
     parser.add_argument("--loading-replies", type=int, default=0, help="answer the first N HELLOs with LOADING")
     parser.add_argument("--shown-delay", type=float, default=0.05, help="seconds between GO and SHOWN")
     parser.add_argument("--no-shown", action="store_true", help="never answer GO (tests MK64's SHOWN timeout)")
+    parser.add_argument("--close-after-go", action="store_true",
+                        help="close the socket as soon as GO arrives (tests MK64's failure path)")
     parser.add_argument("--once", action="store_true", help="exit after the first completed GO/SHOWN")
     args = parser.parse_args()
 
