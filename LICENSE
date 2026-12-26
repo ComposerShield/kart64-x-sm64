@@ -1,0 +1,43 @@
+Kart64x Noncommercial License
+
+Copyright (c) 2026 Kart64x contributors
+
+Scope
+
+This license covers original Kart64x source code that its copyright holders
+have the right to license. This includes the host, scripts, tools, and original
+crossover additions to the engine forks, including those in the Git bundles.
+
+Upstream code from SpaghettiKart and sm64coopdx, third-party dependencies,
+ROMs, game assets, screenshots, characters, and trademarks are outside the
+scope of this license. Their respective owners retain their rights. You are
+responsible for obtaining any separate permissions those materials require.
+
+Permissions
+
+The copyright holders grant you a worldwide, royalty-free, nonexclusive
+license to do the following for noncommercial purposes:
+
+- Copy, study, and modify the covered code.
+- Build and run it for personal use, including playing and testing the game.
+- Submit improvements to Kart64x and share the covered code in source form,
+  with or without modifications, free of charge.
+
+When sharing source, include this license, keep the copyright notices, and
+credit Kart64x with a link to https://github.com/ComposerShield/kart64-x-sm64.
+If you changed the code, identify your changes.
+
+Limits
+
+Noncommercial means the use is not primarily intended to gain a commercial
+advantage or monetary compensation. You may not sell, commercially license,
+or commercially distribute the covered code or modified versions of it.
+This license grants no permission to distribute compiled builds. All rights
+not expressly granted are reserved. Nothing here limits rights you already
+have under applicable law.
+
+Disclaimer
+
+The covered code is provided as is, without warranties of any kind. To the
+extent permitted by law, the copyright holders are not liable for any claims
+or damages arising from use of the code.

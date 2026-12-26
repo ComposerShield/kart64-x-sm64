@@ -54,3 +54,11 @@ The build leaves existing developer checkouts in place. When changing a fork, co
 Run `scripts/record-demo.sh` to capture the app’s window and audio on the main display. The first run compiles the recorder with Swift. Give your terminal Screen Recording permission in System Settings under Privacy & Security. Quit the game or press Ctrl-C to finish.
 
 Recordings go to `recordings/` as HEVC video with AAC audio. Set `KART64X_RECORD_CODEC=h264` for H.264. See `logs/record.log` for capture diagnostics.
+
+## License and disclaimer
+
+Kart64x is an unofficial, noncommercial fan project created for fun. It is not affiliated with or endorsed by Nintendo. All trademarks, characters, and game assets belong to their respective owners.
+
+The [Kart64x Noncommercial License](LICENSE) covers original Kart64x code. You can build and play for personal use, modify the code, and contribute improvements. You can also share original or modified source for free with credit under the license terms. Commercial use and distribution of compiled builds are outside the license. Upstream code and third-party materials remain subject to their own terms.
+
+This repository includes no ROMs. Supply your own legally obtained copies of both games. Keep the built app private because it contains your SM64 ROM and extracted game assets.
