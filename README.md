@@ -22,7 +22,20 @@ Use a gamepad: both games read it.
 - **MK64:** pick Grand Prix, 1 player, Mario, and Royal Raceway. After the big jump, a path on the right leads up to the castle. Drive into the front door. "Wrong way" is expected on the way there.
 - **SM64 (in the kart):** A is gas, B brakes and then reverses, the stick steers, and R hops. Doors open as you drive into them. In the Bob-omb Battlefield room, drive up the ramp to launch into the painting. On act select press A as usual.
 
-Record with display capture (not window capture): the two games are separate windows at the same position.
+To record with another tool, use display capture (not window capture): the two games are separate windows at the same position.
+
+## Recording the demo video
+
+```
+scripts/record-demo.sh
+```
+
+This starts a screen recorder, waits until it is capturing, and then runs `scripts/run-demo.sh` (it takes the same arguments and env vars). Play as usual. When you quit SM64, or press Ctrl-C, the recording stops and the script prints the file path.
+
+- **What's captured:** the main display at full Retina resolution and 60 fps, with only the two games' windows and the two games' audio. The menu bar, the cursor, notifications, other apps and other apps' sound (music, calls) are left out. The video covers MK64, the door handoff and SM64 in one file.
+- **Where it goes:** `recordings/kart64x-demo-<date>-<time>.mov` (gitignored): HEVC video, AAC 48 kHz stereo audio. `KART64X_RECORD_CODEC=h264` writes H.264 instead. The recorder's log is `logs/record.log`.
+- **Sound:** the games play at your normal demo volume (unmuted), and that is what the file records. The system volume doesn't affect the recording.
+- The first run builds the recorder with `swiftc`. Your terminal app needs Screen Recording permission (System Settings > Privacy & Security > Screen & System Audio Recording). If it is missing, the script stops before the games start.
 
 ## Dev shortcuts
 

@@ -9,3 +9,5 @@ __pycache__/
 .DS_Store
 worktrees/
 tools/bin/
+# Demo video recordings (scripts/record-demo.sh)
+recordings/
