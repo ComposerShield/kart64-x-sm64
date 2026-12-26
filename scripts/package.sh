@@ -6,7 +6,16 @@ mk=external/SpaghettiKart/build-cmake
 sm=external/sm64coopdx/build/us_pc/sm64coopdx.app/Contents/Resources
 arch=$(uname -m)
 stage=$(mktemp -d build/package.XXXXXXXX)
-trap 'rm -rf "$stage"' EXIT
+cleanup() {
+    if [[ -d "$stage/previous.app" && ! -e build/Kart64x.app ]]; then
+        mv "$stage/previous.app" build/Kart64x.app || {
+            echo "Previous app preserved at $stage/previous.app" >&2
+            return 1
+        }
+    fi
+    rm -rf "$stage"
+}
+trap cleanup EXIT
 app="$stage/Kart64x.app"
 contents="$app/Contents"
 resources="$contents/Resources"
@@ -33,6 +42,20 @@ for lib in "$contents"/Frameworks/*.dylib; do
         exit 1
     fi
     codesign -fs - "$lib"
+done
+# DynOS compiles the ramp on first load. Generate it in the staging bundle
+# before sealing resources, using a hidden window and a disposable save path.
+mkdir -p logs
+if ! KART64X_DATA="$PWD/$stage/data" KART64X_TEST_PRELOAD=1 SDL_AUDIODRIVER=dummy \
+    "$contents/MacOS/Kart64x" >logs/package-preload.log 2>&1; then
+    tail -n 15 logs/package-preload.log >&2
+    exit 1
+fi
+for asset in kart64x_ramp{,_placeholder}_{geo.bin,collision.col}; do
+    if [[ ! -s "$resources/mods/kart64x/actors/$asset" ]]; then
+        echo "Missing $asset after DynOS preload. See logs/package-preload.log" >&2
+        exit 1
+    fi
 done
 codesign -fs - "$app"
 codesign --verify --deep --strict "$app"

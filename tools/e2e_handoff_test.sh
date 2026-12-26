@@ -58,7 +58,7 @@ rm -f "$SM64_LOG" "$MK64_LOG"
 
 KART64X_MK64_HOME="$MK64_HOME" KART64X_SM64_SAVE="$SM64_SAVE" \
     KART64X_DEV_BOOT=1 KART64X_DEV_DOOR=1 KART64X_DEV_DRIVE=1 \
-    "$ROOT/scripts/run-demo.sh" >"$OUT/run-demo.out" 2>&1 &
+    "$ROOT/scripts/run-legacy.sh" >"$OUT/run-demo.out" 2>&1 &
 readonly DEMO_PID=$!
 
 # Match only this checkout's binaries, never another copy the user may be running.
@@ -75,7 +75,7 @@ for tick in $(seq -w 1 "$TIMEOUT_TICKS"); do
         break
     fi
     if ! kill -0 "$DEMO_PID" 2>/dev/null; then
-        echo "run-demo.sh exited early"
+        echo "run-legacy.sh exited early"
         break
     fi
     sleep 0.5

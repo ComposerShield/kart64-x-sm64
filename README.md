@@ -1,52 +1,52 @@
-# kart64-x-sm64
+# Kart64x
 
-Drive Mario's kart out of Mario Kart 64 and into Super Mario 64. In a Royal Raceway Grand Prix, leave the track after the big jump, drive up to Peach's Castle and into its front door. SM64's door wipe closes the screen, and you arrive in SM64's castle still in the kart. Drive through the Bob-omb Battlefield door, up the Royal Raceway ramp, into the painting, and run over a Goomba.
+Drive off Royal Raceway after the big jump, through Peach’s front door and into the castle. Kart64x runs [SpaghettiKart](https://github.com/HarbourMasters/SpaghettiKart) and [sm64coopdx](https://github.com/coop-deluxe/sm64coopdx) in one macOS app, process and window.
 
-Two games run as two processes: [SpaghettiKart](https://github.com/HarbourMasters/SpaghettiKart) (MK64) and [sm64coopdx](https://github.com/coop-deluxe/sm64coopdx) (SM64). SM64 waits hidden in the background and takes over when MK64 reaches the door. See `docs/handoff-protocol.md`.
+## Build and run on macOS
 
-## Setup
+Start with a **plain Git clone**. Leave submodule setup to the build script. The pinned crossover commits live in this repository’s [Git bundles](forks/), so a recursive clone from the upstream remotes alone can fail.
 
-1. Put your own **US** ROM dumps in `roms/` (see `roms/README.md`) and check them with `python3 -I tools/verify_roms.py`.
-2. Build everything with `scripts/build.sh`. The first build takes about 20 minutes (MK64's dependencies); after that it takes seconds.
+You’ll need Xcode, Homebrew and your own US dumps at `roms/mk64.us.z64` and `roms/sm64.us.z64`. See [ROM setup](roms/README.md) for byte order and checksums. From the project root, run these two commands. Skip the first if the dependencies are already installed.
 
-The ports are local forks on a `crossover` branch inside `external/`. Their commits exist only in this checkout, so copy the folder as-is to move it; a fresh clone can't fetch them.
+```sh
+brew install cmake ninja make pkg-config glew sdl2 python
+scripts/build.sh && open build/Kart64x.app
+```
+
+The script checks both ROMs, fetches missing submodules, restores the pinned forks, extracts assets, builds both engines and signs the local app. Allow about 20 minutes for the first build. Rebuild after source changes with `scripts/build.sh`.
+
+For subsequent runs, double-click **Kart64x.app** in `build/` or use `scripts/run-demo.sh` for terminal logs. The app contains your SM64 ROM and extracted game assets. Keep it private. Saves and settings live under `~/Library/Application Support/Kart64x/`, separate from the standalone ports.
 
 ## Play
 
-```
-scripts/run-demo.sh
-```
+- With a gamepad, choose Grand Prix, one player, Mario and Royal Raceway. Take the path on the right after the big jump and drive into the castle. The wrong-way warning is expected.
+- In the castle, hold A for gas, B to brake and reverse, and R to hop. Steer with the stick. Drive into doors to open them.
+- Enter the Bob-omb Battlefield room and take the ramp into the painting. Press A at act select.
 
-Use a gamepad: both games read it.
+## Developer shortcuts
 
-- **MK64:** pick Grand Prix, 1 player, Mario, and Royal Raceway. After the big jump, a path on the right leads up to the castle. Drive into the front door. "Wrong way" is expected on the way there.
-- **SM64 (in the kart):** A is gas, B brakes and then reverses, the stick steers, and R hops. Doors open as you drive into them. In the Bob-omb Battlefield room, drive up the ramp to launch into the painting. On act select press A as usual.
+| Environment variable | Effect |
+|---|---|
+| `KART64X_DEV_BOOT=1` | Boot into a Royal Raceway GP as Mario |
+| `KART64X_DEV_DOOR=1` | Start just short of the castle door |
+| `KART64X_DEV_DRIVE=1` | Hold the throttle |
+| `KART64X_DATA=/path/to/folder` | Use a separate save and config directory |
+| `KART64X_REEXTRACT=1` | Force MK64 asset extraction during the build |
 
-To record with another tool, use display capture (not window capture): the two games are separate windows at the same position.
+Run `python3 tools/test-host.py` after building to drive through the door unattended with temporary saves and muted audio. It checks the castle transition, clean quit and app signature. The trace goes to `logs/test-host.log`. In SM64, type `/kartdev help` in chat for mod commands.
 
-## Recording the demo video
+## How the handoff works
 
-```
-scripts/record-demo.sh
-```
+The [host](host/main.mm) loads both dylibs from the app’s Frameworks directory. Each exports only [Kart64xGetAPI](host/engine.h). SM64 preloads the castle in a hidden SDL window and suspends. MK64 borrows that window, creates a separate OpenGL context and runs until the door wipe reaches black. The host suspends MK64 and restores SM64’s context for the arrival animation. Only the active engine processes gameplay frames. The handoff is one-way.
 
-This starts a screen recorder, waits until it is capturing, and then runs `scripts/run-demo.sh` (it takes the same arguments and env vars). Play as usual. When you quit SM64, or press Ctrl-C, the recording stops and the script prints the file path.
+For comparison, `scripts/run-legacy.sh` and `tools/e2e_handoff_test.sh` still use the [two-process socket protocol](docs/handoff-protocol.md). Both standalone apps are built alongside the host.
 
-- **What's captured:** the main display at full Retina resolution and 60 fps, with only the two games' windows and the two games' audio. The menu bar, the cursor, notifications, other apps and other apps' sound (music, calls) are left out. The video covers MK64, the door handoff and SM64 in one file.
-- **Where it goes:** `recordings/kart64x-demo-<date>-<time>.mov` (gitignored): HEVC video, AAC 48 kHz stereo audio. `KART64X_RECORD_CODEC=h264` writes H.264 instead. The recorder's log is `logs/record.log`.
-- **Sound:** the games play at your normal demo volume (unmuted), and that is what the file records. The system volume doesn't affect the recording.
-- The first run builds the recorder with `swiftc`. Your terminal app needs Screen Recording permission (System Settings > Privacy & Security > Screen & System Audio Recording). If it is missing, the script stops before the games start.
+### Updating a fork
 
-## Dev shortcuts
+The build leaves existing developer checkouts in place. When changing a fork, commit inside it first. Stage its gitlink in this repository, run `scripts/snapshot-forks.sh`, then stage the refreshed files under `forks/` and commit them with the gitlink. The bundles contain only Git history since the public base revisions. Keep ROMs, extracted assets and build products out of Git.
 
-| Env var | Effect |
-|---------|--------|
-| `KART64X_DEV_BOOT=1` | MK64 boots straight into a Royal Raceway GP as Mario |
-| `KART64X_DEV_DOOR=1` | Places the kart just short of the castle door |
-| `KART64X_DEV_DRIVE=1` | Holds the throttle |
+## Recording
 
-- `tools/e2e_handoff_test.sh` runs the whole handoff unattended and saves screenshots to `logs/e2e/`.
-- In SM64, `/kartdev help` in chat lists the kart mod's dev commands.
-- `KART64X_REEXTRACT=1 scripts/build.sh` forces the MK64 assets to be extracted again.
+Run `scripts/record-demo.sh` to capture the app’s window and audio on the main display. The first run compiles the recorder with Swift. Give your terminal Screen Recording permission in System Settings under Privacy & Security. Quit the game or press Ctrl-C to finish.
 
-Nothing derived from the ROMs is committed. `roms/`, the `.o2r` files, the generated mod assets and `build/kart64x/sm64-door-open.wav` (SM64's door-opening sound, which MK64 plays as the castle door opens) are all gitignored.
+Recordings go to `recordings/` as HEVC video with AAC audio. Set `KART64X_RECORD_CODEC=h264` for H.264. See `logs/record.log` for capture diagnostics.

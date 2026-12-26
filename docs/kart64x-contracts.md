@@ -4,7 +4,7 @@ Shared interfaces so the SM64-side tasks (standby, sprite, kart mod) and the ass
 
 ## Mod location
 
-The gameplay mod lives in the sm64coopdx fork at `mods/kart64x/` (entry `main.lua`). It is enabled by `scripts/run-demo.sh`.
+The gameplay mod lives in the sm64coopdx fork at `mods/kart64x/` (entry `main.lua`). The Kart64x host enables it when preloading the castle.
 
 **ROM-derived files are never committed.** `tools/extract_*.py` (superproject) generates them from `mk64.o2r` into these gitignored paths inside the mod folder:
 
@@ -23,7 +23,7 @@ SM64's `SOUND_GENERAL_OPEN_WOOD_DOOR`. When Mario goes through a warp door, the 
 
 - **Format:** RIFF WAV, PCM signed 16-bit little-endian, mono, 32000 Hz (SM64's output rate). About 1.03 s, with no loop and the trailing silence trimmed.
 - **Content:** the sound as SM64's US sound player renders it: the layer script's two notes on bank 0x04, both semitone 39. The first is instrument 1 at velocity 100 for 0.25 s; then `layer_setinstr 2` switches to instrument 2 at velocity 60 for 0.75 s. Each plays at its pitch, with its instrument's ADSR envelope and release, and SM64's volume formula for a centred sound at channel volume 1. Plain playback at gain 1.0 and the declared rate sounds like SM64 at full volume. The castle's reverb is not included.
-- **Consumer:** SpaghettiKart opens the file named by the env var `KART64X_DOOR_SOUND`, which `scripts/run-demo.sh` exports, and plays it as-is through an SDL audio device.
+- **Consumer:** SpaghettiKart opens the file named by the env var `KART64X_DOOR_SOUND`, which the host sets to the bundled WAV, and plays it as-is through an SDL audio device.
 
 ## Kart sprite file: `mario_kart_sprites.k64s`
 

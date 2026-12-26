@@ -1,4 +1,7 @@
-# MK64 → SM64 handoff protocol
+# Legacy MK64 → SM64 socket handoff
+
+This document covers the standalone comparison build. The packaged game uses
+the in-process [engine API](../host/engine.h) described in the [README](../README.md).
 
 Two processes: **SpaghettiKart** (MK64, the client) and **sm64coopdx** (SM64, the server). SM64 is started first and waits, already loaded and hidden. When the kart drives into Peach's Castle door on Royal Raceway, MK64 plays SM64's door wipe to black and SM64 takes over in the same screen rectangle.
 
@@ -6,7 +9,7 @@ All log lines from either side that relate to this protocol start with `[kart64x
 
 ## Processes and environment
 
-`scripts/run-demo.sh` does, in order:
+`scripts/run-legacy.sh` does, in order:
 
 1. Starts sm64coopdx with `--standby <socket-path>` (default `/tmp/kart64x.sock`) and the bundled `kart64x` mod enabled.
 2. Waits until sm64coopdx prints the line `[kart64x] READY` on stdout (timeout 60 s → abort).
