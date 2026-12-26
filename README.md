@@ -2,6 +2,8 @@
 
 Drive off Royal Raceway after the big jump, through Peach’s front door and into the castle. Kart64x runs [SpaghettiKart](https://github.com/HarbourMasters/SpaghettiKart) and [sm64coopdx](https://github.com/coop-deluxe/sm64coopdx) in one macOS app, process and window.
 
+![Mario driving his kart across the sun mosaic in the lobby of Peach’s Castle](docs/castle-drive.jpg)
+
 ## Build and run on macOS
 
 Start with a **plain Git clone**. Leave submodule setup to the build script. The pinned crossover commits live in this repository’s [Git bundles](forks/), so a recursive clone from the upstream remotes alone can fail.
