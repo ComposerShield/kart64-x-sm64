@@ -83,14 +83,30 @@ static void run() {
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0)
         throw std::runtime_error(SDL_GetError());
 
-    Engine mk("libSpaghettiKart.dylib");
     Engine sm("libSM64.dylib");
     preload(sm, data);
     if (getenv("KART64X_TEST_PRELOAD")) return;
-    mk.start({"SpaghettiKart"});
+    // SM64 owns the drawable. Its legacy GL context stays resident while MK64
+    // renders through a separate core context. Destroy the borrower first.
+    auto *window = static_cast<SDL_Window *>(sm->window());
+    const auto castleContext = SDL_GL_GetCurrentContext();
+    SDL_SetWindowTitle(window, "Kart64x");
+    SDL_SetWindowResizable(window, SDL_FALSE);
+    SDL_SetWindowBordered(window, SDL_FALSE);
+    if (SDL_SetWindowFullscreen(window, SDL_WINDOW_FULLSCREEN_DESKTOP) != 0)
+        throw std::runtime_error(SDL_GetError());
+    Engine mk("libSpaghettiKart.dylib");
+    mk.start({"SpaghettiKart"}, window);
+    if (mk->window() != window)
+        throw std::runtime_error("MK64 did not adopt the game window");
     if (mk->activate() != KX_RUNNING)
         throw std::runtime_error("Could not activate MK64");
-    fprintf(stderr, "[host] MK64 running with SM64 suspended\n");
+    if (!castleContext || !SDL_GL_GetCurrentContext() ||
+        SDL_GL_GetCurrentContext() == castleContext || SDL_GL_GetCurrentWindow() != window)
+        throw std::runtime_error("MK64 did not activate a separate OpenGL context");
+    SDL_ShowWindow(window);
+    SDL_RaiseWindow(window);
+    fprintf(stderr, "[host] MK64 running on window %u with SM64 suspended\n", SDL_GetWindowID(window));
     const bool testBoot = getenv("KART64X_TEST_BOOT") != nullptr;
     const bool testHandoff = getenv("KART64X_TEST_HANDOFF") != nullptr;
     unsigned frames = 0;
@@ -105,11 +121,9 @@ static void run() {
     mk->suspend();
     if (sm->activate() != KX_RUNNING)
         throw std::runtime_error("Could not activate SM64");
-    auto *castle = static_cast<SDL_Window *>(sm->window());
-    SDL_ShowWindow(castle);
-    SDL_RaiseWindow(castle);
-    SDL_HideWindow(static_cast<SDL_Window *>(mk->window()));
-    fprintf(stderr, "[host] SM64 active\n");
+    if (SDL_GL_GetCurrentWindow() != window || SDL_GL_GetCurrentContext() != castleContext)
+        throw std::runtime_error("SM64 did not restore the castle OpenGL context");
+    fprintf(stderr, "[host] SM64 active on window %u\n", SDL_GetWindowID(window));
     frames = 0;
     while (sm.tick() == KX_RUNNING) {
         if (testHandoff && ++frames == 100) {
