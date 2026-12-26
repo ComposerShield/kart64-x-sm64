@@ -25,7 +25,7 @@ public:
         if (!get) throw std::runtime_error(dlerror());
         api = get();
         if (!api || api->abi != KART64X_ABI || !api->init || !api->tick ||
-            !api->window || !api->ready || !api->shutdown || !api->suspend)
+            !api->window || !api->ready || !api->shutdown || !api->suspend || !api->activate)
             throw std::runtime_error(std::string("Incompatible engine: ") + library);
     }
     Engine(const Engine &) = delete;
@@ -88,12 +88,36 @@ static void run() {
     preload(sm, data);
     if (getenv("KART64X_TEST_PRELOAD")) return;
     mk.start({"SpaghettiKart"});
-    if (!mk->activate || mk->activate() != KX_RUNNING)
+    if (mk->activate() != KX_RUNNING)
         throw std::runtime_error("Could not activate MK64");
     fprintf(stderr, "[host] MK64 running with SM64 suspended\n");
+    const bool testBoot = getenv("KART64X_TEST_BOOT") != nullptr;
+    const bool testHandoff = getenv("KART64X_TEST_HANDOFF") != nullptr;
     unsigned frames = 0;
-    while (mk.tick() == KX_RUNNING) {
-        if (getenv("KART64X_TEST_BOOT") && ++frames == 10) break;
+    for (;;) {
+        int result = mk.tick();
+        if (result == KX_QUIT) return;
+        if (result == KX_SWITCH) break;
+        if (testBoot && ++frames == 10) return;
+    }
+
+    // The outgoing engine has presented black and finished its audio frame.
+    mk->suspend();
+    if (sm->activate() != KX_RUNNING)
+        throw std::runtime_error("Could not activate SM64");
+    auto *castle = static_cast<SDL_Window *>(sm->window());
+    SDL_ShowWindow(castle);
+    SDL_RaiseWindow(castle);
+    SDL_HideWindow(static_cast<SDL_Window *>(mk->window()));
+    fprintf(stderr, "[host] SM64 active\n");
+    frames = 0;
+    while (sm.tick() == KX_RUNNING) {
+        if (testHandoff && ++frames == 100) {
+            fprintf(stderr, "[host] handoff test complete\n");
+            SDL_Event quit = {};
+            quit.type = SDL_QUIT;
+            if (SDL_PushEvent(&quit) != 1) throw std::runtime_error(SDL_GetError());
+        }
     }
 }
 
