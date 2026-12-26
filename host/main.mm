@@ -78,15 +78,19 @@ static void preload(Engine &sm, const fs::path &data) {
 
 static void run() {
     const auto data = prepareData();
-    if (getenv("KART64X_TEST_PRELOAD")) {
-        Engine sm("libSM64.dylib");
-        preload(sm, data);
-        return;
-    }
+    SDL_SetHint(SDL_HINT_VIDEO_MAC_FULLSCREEN_SPACES, "0");
+    SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
+    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0)
+        throw std::runtime_error(SDL_GetError());
+
     Engine mk("libSpaghettiKart.dylib");
+    Engine sm("libSM64.dylib");
+    preload(sm, data);
+    if (getenv("KART64X_TEST_PRELOAD")) return;
     mk.start({"SpaghettiKart"});
     if (!mk->activate || mk->activate() != KX_RUNNING)
         throw std::runtime_error("Could not activate MK64");
+    fprintf(stderr, "[host] MK64 running with SM64 suspended\n");
     unsigned frames = 0;
     while (mk.tick() == KX_RUNNING) {
         if (getenv("KART64X_TEST_BOOT") && ++frames == 10) break;
