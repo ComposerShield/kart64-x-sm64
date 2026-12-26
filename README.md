@@ -1,5 +1,7 @@
 # Kart64x
 
+Have you ever wished you could enter Peach's Castle in Mario Kart 64? Well now you can.
+
 Drive off Royal Raceway after the big jump, through Peach’s front door and into the castle. Kart64x runs [SpaghettiKart](https://github.com/HarbourMasters/SpaghettiKart) and [sm64coopdx](https://github.com/coop-deluxe/sm64coopdx) in one macOS app, process and window.
 
 ![Mario driving his kart across the sun mosaic in the lobby of Peach’s Castle](docs/castle-drive.jpg)
