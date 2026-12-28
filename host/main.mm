@@ -76,6 +76,21 @@ static void preload(Engine &sm, const fs::path &data) {
     sm->suspend();
 }
 
+// Both engines share one SDL event queue. SM64 drains it during preload, including
+// the "added" events MK64 relies on to open gamepads that are already plugged in.
+static void announceControllers() {
+    const int joystickCount = SDL_NumJoysticks();
+    for (int device = 0; device < joystickCount; device++) {
+        if (!SDL_IsGameController(device)) continue;
+        SDL_Event added = {};
+        added.type = SDL_CONTROLLERDEVICEADDED;
+        added.cdevice.which = device;
+        if (SDL_PushEvent(&added) != 1) throw std::runtime_error(SDL_GetError());
+        const char *name = SDL_GameControllerNameForIndex(device);
+        fprintf(stderr, "[host] controller %d: %s\n", device, name ? name : "unnamed");
+    }
+}
+
 static void run() {
     const auto data = prepareData();
     SDL_SetHint(SDL_HINT_VIDEO_MAC_FULLSCREEN_SPACES, "0");
@@ -104,6 +119,7 @@ static void run() {
     if (!castleContext || !SDL_GL_GetCurrentContext() ||
         SDL_GL_GetCurrentContext() == castleContext || SDL_GL_GetCurrentWindow() != window)
         throw std::runtime_error("MK64 did not activate a separate OpenGL context");
+    announceControllers();
     SDL_ShowWindow(window);
     SDL_RaiseWindow(window);
     fprintf(stderr, "[host] MK64 running on window %u with SM64 suspended\n", SDL_GetWindowID(window));
